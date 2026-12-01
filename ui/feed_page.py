@@ -4,6 +4,7 @@ import streamlit as st
 from models.claim import Claim
 from models.constants import CATEGORIES, UI_LOCATIONS
 from storage.json_storage import load_claims, load_items, save_claims, save_items
+from engine.ktm_service import decode_angkatan, mask_npm
 
 
 def _mask_npm(npm: str | None) -> str:
