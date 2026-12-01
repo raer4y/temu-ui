@@ -5,6 +5,7 @@ from ui.feed_page import render_feed_page
 from ui.sso_page import render_sso_page
 from ui.report_page import render_report_page
 from ui.claim_page import render_claim_page
+from ui.analytics_page import render_analytics_page
 
 st.set_page_config(
     page_title="TEMU.UI | Lost & Found",
@@ -71,8 +72,7 @@ def main():
     elif menu == "Klaim Barang":
         render_claim_page(st.session_state.get("current_user"))
     elif menu == "Cari KTM & Statistik":
-        st.header("Cari KTM & Statistik")
-        st.write("Belum ada data.")
+        render_analytics_page()
 
 
 if __name__ == "__main__":
