@@ -1,13 +1,46 @@
 [
   {
     "claim_id": "CLM-001",
-    "item_id": "ITM-002",
+    "item_id": "ITM-001",
     "claimer_username": "budi_fasilkom",
     "claimer_name": "Budi Santoso",
     "claimer_faculty": "Fasilkom",
     "claimer_contact": "081234567890",
     "secret_answer": "456",
-    "created_at": "2026-11-26 12:00:00",
+    "created_at": "2026-11-28 09:30:00",
     "status": "PENDING"
+  },
+  {
+    "claim_id": "CLM-002",
+    "item_id": "ITM-002",
+    "claimer_username": "alya_vokasi",
+    "claimer_name": "Alya Khairunnisa",
+    "claimer_faculty": "Vokasi",
+    "claimer_contact": "087811223344",
+    "secret_answer": "Produksi Media",
+    "created_at": "2026-11-28 14:00:00",
+    "status": "APPROVED"
+  },
+  {
+    "claim_id": "CLM-003",
+    "item_id": "ITM-005",
+    "claimer_username": "nadia_fisip",
+    "claimer_name": "Nadia Putri",
+    "claimer_faculty": "FISIP",
+    "claimer_contact": "@nadiaputri_fisip",
+    "secret_answer": "NP",
+    "created_at": "2026-11-29 18:00:00",
+    "status": "APPROVED"
+  },
+  {
+    "claim_id": "CLM-004",
+    "item_id": "ITM-010",
+    "claimer_username": "dimas_ft",
+    "claimer_name": "Dimas Pratama",
+    "claimer_faculty": "FT",
+    "claimer_contact": "081344556677",
+    "secret_answer": "Merah",
+    "created_at": "2026-12-01 11:00:00",
+    "status": "APPROVED"
   }
 ]

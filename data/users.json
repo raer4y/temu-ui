@@ -1,16 +1,51 @@
 [
   {
-    "username": "budi_fasilkom",
+    "username": "pak_bambang_satpam",
     "password_hash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
-    "name": "Budi Santoso",
-    "faculty": "Fasilkom",
-    "karma_points": 50
+    "name": "Bambang Sudarsono (Pos Gerbang Utama)",
+    "faculty": "Satpam / Keamanan UI",
+    "karma_points": 450
   },
   {
     "username": "siti_feb",
     "password_hash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
     "name": "Siti Rahma",
     "faculty": "FEB",
+    "karma_points": 250
+  },
+  {
+    "username": "budi_fasilkom",
+    "password_hash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+    "name": "Budi Santoso",
+    "faculty": "Fasilkom",
+    "karma_points": 150
+  },
+  {
+    "username": "dimas_ft",
+    "password_hash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+    "name": "Dimas Pratama",
+    "faculty": "FT",
     "karma_points": 100
+  },
+  {
+    "username": "nadia_fisip",
+    "password_hash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+    "name": "Nadia Putri",
+    "faculty": "FISIP",
+    "karma_points": 50
+  },
+  {
+    "username": "reza_fmipa",
+    "password_hash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+    "name": "Reza Mahendra",
+    "faculty": "FMIPA",
+    "karma_points": 50
+  },
+  {
+    "username": "alya_vokasi",
+    "password_hash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+    "name": "Alya Khairunnisa",
+    "faculty": "Vokasi",
+    "karma_points": 0
   }
 ]
