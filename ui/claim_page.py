@@ -13,7 +13,6 @@ from storage.json_storage import (
 
 
 def _approve_claim(target_claim_id: str, finder_username: str):
-    """Menyetujui klaim, menolak klaim lain untuk barang sama, dan memberi reward karma."""
     claims = load_claims()
     items = load_items()
     users = load_users()
@@ -43,7 +42,6 @@ def _approve_claim(target_claim_id: str, finder_username: str):
 
 
 def _reject_claim(target_claim_id: str):
-    """Menolak klaim dan mengembalikan status barang ke OPEN jika tidak ada klaim PENDING lain."""
     claims = load_claims()
     items = load_items()
 
@@ -62,37 +60,79 @@ def _reject_claim(target_claim_id: str):
         save_items(items)
 
 
+def _render_auth_gate(sub_text: str, key: str):
+    lock_svg = (
+        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+        '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>'
+        '<path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
+    )
+    with st.container(border=True):
+        st.markdown(
+            "".join([
+                '<div class="auth-gate">',
+                f'<div class="auth-gate-icon">{lock_svg}</div>',
+                '<div class="auth-gate-title">Masuk SSO UI Terlebih Dahulu</div>',
+                f'<p class="auth-gate-sub">{sub_text}</p>',
+                '</div>',
+            ]),
+            unsafe_allow_html=True,
+        )
+        _, col_btn, _ = st.columns([1.5, 1.2, 1.5])
+        with col_btn:
+            if st.button("Masuk SSO UI", key=key, type="primary", use_container_width=True):
+                st.session_state["show_sso_page"] = True
+                st.rerun()
+
+
 def render_claim_page(current_user):
-    """Menampilkan halaman verifikasi masuk (penemu) dan status klaim saya (pengklaim)."""
-    st.subheader("Klaim Barang")
+    st.markdown(
+        '<div class="page-head">'
+        '<h2 class="page-title">Klaim &amp; Verifikasi</h2>'
+        '<span class="page-meta">Kelola verifikasi barang temuan dan status klaimmu</span>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
 
     if current_user is None:
-        st.warning("Silakan masuk SSO UI dulu untuk melihat verifikasi dan status klaim.")
+        _render_auth_gate(
+            "Masuk untuk memeriksa pengajuan klaim barang temuanmu atau memantau kode pengambilan klaim.",
+            key="sso_gate_claim",
+        )
         return
 
     items = load_items()
     claims = load_claims()
     items_by_id = {item.item_id: item for item in items}
 
-    tab_in, tab_out = st.tabs(["Verifikasi Masuk", "Status Klaim Saya"])
+    my_found_ids = {
+        item.item_id
+        for item in items
+        if item.report_type == "FOUND" and item.reporter_username == current_user.username
+    }
+    incoming = [c for c in claims if c.item_id in my_found_ids]
+    my_claims = [c for c in claims if c.claimer_username == current_user.username]
+
+    pending_in = sum(1 for c in incoming if c.status == "PENDING")
+    tab_in_label = f"Verifikasi Masuk ({pending_in} Menunggu)" if pending_in else "Verifikasi Masuk"
+    tab_out_label = f"Status Klaim Saya ({len(my_claims)})" if my_claims else "Status Klaim Saya"
+
+    tab_in, tab_out = st.tabs([tab_in_label, tab_out_label])
 
     with tab_in:
-        my_found_ids = {
-            item.item_id
-            for item in items
-            if item.report_type == "FOUND" and item.reporter_username == current_user.username
-        }
-        incoming = [c for c in claims if c.item_id in my_found_ids]
-
         if not incoming:
-            st.caption("Belum ada pengajuan klaim untuk barang temuanmu.")
+            st.markdown('<div class="empty-box">Belum ada pengajuan klaim untuk barang temuanmu.</div>', unsafe_allow_html=True)
 
         for claim in incoming:
             item = items_by_id.get(claim.item_id)
             if not item:
                 continue
             with st.container(border=True):
-                st.caption(f"{claim.claim_id} • Status: **{claim.status}**")
+                st_cls = "pill-found" if claim.status == "APPROVED" else ("pill-rejected" if claim.status == "REJECTED" else "pill-pending")
+                st.markdown(
+                    f'<div class="pill-row"><span class="pill pill-neutral">{claim.claim_id}</span><span class="pill {st_cls}">{claim.status}</span></div>',
+                    unsafe_allow_html=True,
+                )
                 st.markdown(f"#### {item.title}")
                 st.write(f"Pengklaim: **{claim.claimer_name}** ({claim.claimer_faculty}) — `{claim.claimer_contact}`")
                 st.write(f"Pertanyaanmu: *{item.secret_question}*")
@@ -110,17 +150,19 @@ def render_claim_page(current_user):
                             st.rerun()
 
     with tab_out:
-        my_claims = [c for c in claims if c.claimer_username == current_user.username]
-
         if not my_claims:
-            st.caption("Kamu belum pernah mengajukan klaim barang.")
+            st.markdown('<div class="empty-box">Kamu belum pernah mengajukan klaim barang.</div>', unsafe_allow_html=True)
 
         for claim in my_claims:
             item = items_by_id.get(claim.item_id)
             if not item:
                 continue
             with st.container(border=True):
-                st.caption(f"{claim.claim_id} • Status: **{claim.status}**")
+                st_cls = "pill-found" if claim.status == "APPROVED" else ("pill-rejected" if claim.status == "REJECTED" else "pill-pending")
+                st.markdown(
+                    f'<div class="pill-row"><span class="pill pill-neutral">{claim.claim_id}</span><span class="pill {st_cls}">{claim.status}</span></div>',
+                    unsafe_allow_html=True,
+                )
                 st.markdown(f"#### {item.title}")
                 st.write(f"Jawabanmu: *{claim.secret_answer}*")
 
@@ -129,7 +171,15 @@ def render_claim_page(current_user):
                 elif claim.status == "REJECTED":
                     st.error("Klaim ditolak oleh penemu.")
                 elif claim.status == "APPROVED":
-                    st.success(f"Verifikasi disetujui! Kode Pengambilan: **TMU-{claim.claim_id}**")
+                    st.markdown(
+                        f"""
+                        <div class="pickup-ticket">
+                            <div class="pickup-label">Verifikasi Disetujui • Kode Pengambilan</div>
+                            <div class="pickup-code">TMU-{claim.claim_id}</div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
                     if item.original_img_path and Path(item.original_img_path).exists():
                         st.image(item.original_img_path, caption="Foto Asli (Terbuka)", use_container_width=True)
                     st.markdown(f"**Kontak Penemu:** `{item.finder_contact}`")
