@@ -1,6 +1,7 @@
 from pathlib import Path
 import streamlit as st
 
+from ui.home_page import render_home_page
 from ui.feed_page import render_feed_page
 from ui.sso_page import render_sso_page
 from ui.report_page import render_report_page
@@ -26,15 +27,50 @@ def load_css():
 def render_navbar():
     if "current_user" not in st.session_state:
         st.session_state["current_user"] = None
+    if "nav_menu" not in st.session_state:
+        st.session_state["nav_menu"] = "Beranda"
+    if "pending_menu" in st.session_state:
+        st.session_state["nav_menu"] = st.session_state.pop("pending_menu")
 
     user = st.session_state["current_user"]
-    col_brand, col_auth = st.columns([4, 1.3], vertical_alignment="center")
+    col_brand, col_nav, col_auth = st.columns([1.8, 5.4, 1.8], vertical_alignment="center")
     with col_brand:
-        st.markdown("### TEMU.UI")
-        st.caption("Lost & Found Universitas Indonesia")
+        pixel_logo = (
+            '<svg class="nav-pixel-logo" width="22" height="22" viewBox="0 0 16 16" '
+            'shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">'
+            '<rect x="4" y="2" width="4" height="6" fill="#FACC15"/>'
+            '<rect x="3" y="3" width="6" height="4" fill="#FACC15"/>'
+            '<rect x="4" y="3" width="2" height="1" fill="#FFFFFF"/>'
+            '<rect x="4" y="4" width="1" height="1" fill="#FFFFFF"/>'
+            '<rect x="4" y="1" width="4" height="1" fill="#09090B"/>'
+            '<rect x="4" y="8" width="4" height="1" fill="#09090B"/>'
+            '<rect x="2" y="3" width="1" height="4" fill="#09090B"/>'
+            '<rect x="9" y="3" width="1" height="4" fill="#09090B"/>'
+            '<rect x="3" y="2" width="1" height="1" fill="#09090B"/>'
+            '<rect x="8" y="2" width="1" height="1" fill="#09090B"/>'
+            '<rect x="3" y="7" width="1" height="1" fill="#09090B"/>'
+            '<rect x="8" y="7" width="1" height="1" fill="#09090B"/>'
+            '<rect x="8" y="8" width="2" height="2" fill="#09090B"/>'
+            '<rect x="9" y="9" width="2" height="2" fill="#09090B"/>'
+            '<rect x="10" y="10" width="2" height="2" fill="#09090B"/>'
+            '<rect x="11" y="11" width="2" height="2" fill="#09090B"/>'
+            '<rect x="12" y="12" width="2" height="2" fill="#09090B"/>'
+            '</svg>'
+        )
+        st.markdown(
+            f'<div class="nav-brand">{pixel_logo}TEMU.UI</div>',
+            unsafe_allow_html=True,
+        )
+    with col_nav:
+        menu = st.segmented_control(
+            "Menu",
+            ["Beranda", "Radar Barang", "Lapor", "Klaim Barang", "Cari KTM & Statistik"],
+            key="nav_menu",
+            label_visibility="collapsed",
+        )
     with col_auth:
         if user is None:
-            if st.button("Masuk SSO UI", use_container_width=True):
+            if st.button("Masuk SSO UI", type="primary", use_container_width=True):
                 st.session_state["show_sso_page"] = True
                 st.rerun()
         else:
@@ -46,14 +82,8 @@ def render_navbar():
                     st.session_state["current_user"] = None
                     st.rerun()
 
-    menu = st.segmented_control(
-        "Menu",
-        ["Radar Barang", "Lapor", "Klaim Barang", "Cari KTM & Statistik"],
-        default="Radar Barang",
-        label_visibility="collapsed",
-    )
     st.divider()
-    return menu or "Radar Barang"
+    return menu or "Beranda"
 
 
 def main():
@@ -65,7 +95,9 @@ def main():
 
     menu = render_navbar()
 
-    if menu == "Radar Barang":
+    if menu == "Beranda":
+        render_home_page(st.session_state.get("current_user"))
+    elif menu == "Radar Barang":
         render_feed_page(st.session_state.get("current_user"))
     elif menu == "Lapor":
         render_report_page(st.session_state.get("current_user"))
