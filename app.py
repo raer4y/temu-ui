@@ -86,12 +86,28 @@ def render_navbar():
     return menu or "Beranda"
 
 
-def main():
+def _render_app(demo_mode: bool):
+    prev = st.session_state.get("demo_mode")
+    if prev is not None and prev != demo_mode:
+        st.session_state["current_user"] = None
+        st.session_state["show_sso_page"] = False
+    st.session_state["demo_mode"] = demo_mode
+
     load_css()
 
     if st.session_state.get("show_sso_page"):
         render_sso_page()
         return
+
+    if demo_mode:
+        st.markdown(
+            '<div class="demo-bar">'
+            '<span><strong>Mode Demo</strong> — 20 laporan simulasi &amp; foto auto-blur. '
+            'Login cepat: <code>budi_fasilkom</code> / <code>123456</code></span>'
+            '<a class="demo-bar-link" href="/" target="_self">Buka Mode Utama</a>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
 
     menu = render_navbar()
 
@@ -105,6 +121,25 @@ def main():
         render_claim_page(st.session_state.get("current_user"))
     elif menu == "Cari KTM & Statistik":
         render_analytics_page()
+
+
+def _page_main():
+    _render_app(demo_mode=False)
+
+
+def _page_demo():
+    _render_app(demo_mode=True)
+
+
+def main():
+    pg = st.navigation(
+        [
+            st.Page(_page_main, title="TEMU.UI | Lost & Found", url_path="", default=True),
+            st.Page(_page_demo, title="TEMU.UI | Demo", url_path="demo"),
+        ],
+        position="hidden",
+    )
+    pg.run()
 
 
 if __name__ == "__main__":

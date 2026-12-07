@@ -9,6 +9,19 @@ ITEMS_FILE = "data/items.json"
 CLAIMS_FILE = "data/claims.json"
 
 
+def _resolve_path(filename: str, filepath: str | None) -> str:
+    if filepath is not None:
+        return filepath
+    data_dir = "data"
+    try:
+        import streamlit as st
+        if st.session_state.get("demo_mode"):
+            data_dir = "data_demo"
+    except Exception:
+        pass
+    return f"{data_dir}/{filename}"
+
+
 def _load_json(filepath: str) -> list[dict]:
     # 1. Jika file belum ada (not os.path.exists(filepath)), return []
     # 2. Buka file dengan encoding="utf-8", try json.load(f), except json.JSONDecodeError return []
@@ -33,29 +46,29 @@ def _save_json(filepath: str, data: list[dict]) -> None:
         json.dump(data, file, indent=2, ensure_ascii=False)
 
 
-def load_users(filepath: str = USERS_FILE) -> list[User]:
+def load_users(filepath: str | None = None) -> list[User]:
     # Panggil _load_json(filepath), lalu ubah tiap dict menjadi objek User menggunakan User.from_dict
-    raw_data = _load_json(filepath)
+    raw_data = _load_json(_resolve_path("users.json", filepath))
     return [User.from_dict(item) for item in raw_data]
 
 
-def save_users(users: list[User], filepath: str = USERS_FILE) -> None:
+def save_users(users: list[User], filepath: str | None = None) -> None:
     # Ubah tiap objek User menjadi dict menggunakan u.to_dict(), lalu simpan dengan _save_json
     raw_data=[user.to_dict() for user in users]
-    _save_json(filepath, raw_data)
+    _save_json(_resolve_path("users.json", filepath), raw_data)
 
-def load_items(filepath: str = ITEMS_FILE) -> list[ItemReport]:
-    raw_data= _load_json(filepath)
+def load_items(filepath: str | None = None) -> list[ItemReport]:
+    raw_data= _load_json(_resolve_path("items.json", filepath))
     return [item_from_dict(item) for item in raw_data]
 
-def save_items(items: list[ItemReport], filepath: str = ITEMS_FILE) -> None:
+def save_items(items: list[ItemReport], filepath: str | None = None) -> None:
     raw_data=[item.to_dict() for item in items]
-    _save_json(filepath, raw_data)
+    _save_json(_resolve_path("items.json", filepath), raw_data)
 
-def load_claims(filepath: str= CLAIMS_FILE) -> list[Claim]:
-    raw_data= _load_json(filepath)
+def load_claims(filepath: str | None = None) -> list[Claim]:
+    raw_data= _load_json(_resolve_path("claims.json", filepath))
     return [Claim.from_dict(item) for item in raw_data]
 
-def save_claims(claims: list[Claim], filepath: str =CLAIMS_FILE) -> None:
+def save_claims(claims: list[Claim], filepath: str | None = None) -> None:
     raw_data=[claim.to_dict() for claim in claims]
-    _save_json(filepath, raw_data)
+    _save_json(_resolve_path("claims.json", filepath), raw_data)
