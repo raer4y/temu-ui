@@ -3,6 +3,11 @@ import os
 from models.user import User
 from models.item import ItemReport, item_from_dict
 from models.claim import Claim
+from storage.supabase_client import (
+    fetch_table_payloads,
+    is_supabase_enabled,
+    sync_table_payloads,
+)
 
 USERS_FILE = "data/users.json"
 ITEMS_FILE = "data/items.json"
@@ -48,27 +53,49 @@ def _save_json(filepath: str, data: list[dict]) -> None:
 
 def load_users(filepath: str | None = None) -> list[User]:
     # Panggil _load_json(filepath), lalu ubah tiap dict menjadi objek User menggunakan User.from_dict
-    raw_data = _load_json(_resolve_path("users.json", filepath))
+    if filepath is None and is_supabase_enabled():
+        raw_data = fetch_table_payloads("users")
+    else:
+        raw_data = _load_json(_resolve_path("users.json", filepath))
     return [User.from_dict(item) for item in raw_data]
 
 
 def save_users(users: list[User], filepath: str | None = None) -> None:
     # Ubah tiap objek User menjadi dict menggunakan u.to_dict(), lalu simpan dengan _save_json
-    raw_data=[user.to_dict() for user in users]
-    _save_json(_resolve_path("users.json", filepath), raw_data)
+    raw_data = [user.to_dict() for user in users]
+    if filepath is None and is_supabase_enabled():
+        sync_table_payloads("users", "username", raw_data)
+    else:
+        _save_json(_resolve_path("users.json", filepath), raw_data)
+
 
 def load_items(filepath: str | None = None) -> list[ItemReport]:
-    raw_data= _load_json(_resolve_path("items.json", filepath))
+    if filepath is None and is_supabase_enabled():
+        raw_data = fetch_table_payloads("items")
+    else:
+        raw_data = _load_json(_resolve_path("items.json", filepath))
     return [item_from_dict(item) for item in raw_data]
 
+
 def save_items(items: list[ItemReport], filepath: str | None = None) -> None:
-    raw_data=[item.to_dict() for item in items]
-    _save_json(_resolve_path("items.json", filepath), raw_data)
+    raw_data = [item.to_dict() for item in items]
+    if filepath is None and is_supabase_enabled():
+        sync_table_payloads("items", "item_id", raw_data)
+    else:
+        _save_json(_resolve_path("items.json", filepath), raw_data)
+
 
 def load_claims(filepath: str | None = None) -> list[Claim]:
-    raw_data= _load_json(_resolve_path("claims.json", filepath))
+    if filepath is None and is_supabase_enabled():
+        raw_data = fetch_table_payloads("claims")
+    else:
+        raw_data = _load_json(_resolve_path("claims.json", filepath))
     return [Claim.from_dict(item) for item in raw_data]
 
+
 def save_claims(claims: list[Claim], filepath: str | None = None) -> None:
-    raw_data=[claim.to_dict() for claim in claims]
-    _save_json(_resolve_path("claims.json", filepath), raw_data)
+    raw_data = [claim.to_dict() for claim in claims]
+    if filepath is None and is_supabase_enabled():
+        sync_table_payloads("claims", "claim_id", raw_data)
+    else:
+        _save_json(_resolve_path("claims.json", filepath), raw_data)

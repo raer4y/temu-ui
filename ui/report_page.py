@@ -7,6 +7,11 @@ from models.item import FoundReport, LostReport
 from storage.json_storage import load_items, save_items
 
 
+def _next_item_id(items) -> str:
+    nums = [int(i.item_id.split("-")[-1]) for i in items if i.item_id.split("-")[-1].isdigit()]
+    return f"ITM-{(max(nums, default=0) + 1):03d}"
+
+
 def _render_auth_gate(sub_text: str, key: str):
     lock_svg = (
         '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
@@ -123,8 +128,12 @@ def render_report_page(current_user):
                     st.error("Isi detail lokasi penitipan pos.")
                     return
 
+                if photo is not None and getattr(photo, "size", 0) > 5 * 1024 * 1024:
+                    st.error("Ukuran foto maksimal 5 MB.")
+                    return
+
                 items = load_items()
-                item_id = f"ITM-{len(items) + 1:03d}"
+                item_id = _next_item_id(items)
                 orig_path, blur_path = ("", "")
                 if photo is not None:
                     orig_path, blur_path = process_and_blur_image(photo, item_id)
@@ -164,7 +173,7 @@ def render_report_page(current_user):
                     return
 
                 items = load_items()
-                item_id = f"ITM-{len(items) + 1:03d}"
+                item_id = _next_item_id(items)
                 new_item = LostReport(
                     item_id=item_id,
                     title=title.strip(),

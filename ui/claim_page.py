@@ -10,6 +10,7 @@ from storage.json_storage import (
     save_items,
     save_users,
 )
+from ui.feed_page import _has_image, _wa_link
 
 
 def _approve_claim(target_claim_id: str, finder_username: str):
@@ -180,9 +181,12 @@ def render_claim_page(current_user):
                         """,
                         unsafe_allow_html=True,
                     )
-                    if item.original_img_path and Path(item.original_img_path).exists():
+                    if _has_image(item.original_img_path):
                         st.image(item.original_img_path, caption="Foto Asli (Terbuka)", use_container_width=True)
                     st.markdown(f"**Kontak Penemu:** `{item.finder_contact}`")
+                    wa_url = _wa_link(item.finder_contact)
+                    if wa_url:
+                        st.link_button("Hubungi Penemu via WhatsApp", wa_url, use_container_width=True)
                     if item.handoff_method == "SAFE_DROP_OFF" and item.dropoff_location_detail:
                         st.markdown(f"**Lokasi Penitipan Pos:** {item.dropoff_location_detail}")
                     else:
