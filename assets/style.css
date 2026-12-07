@@ -760,6 +760,39 @@ button[kind="primary"]:active, button[kind="secondary"]:active {
     transform: scale(0.98) !important;
 }
 
+/* demo */
+.demo-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background-color: #FEFCE8;
+    border: 1px solid #FEF08A;
+    border-radius: 10px;
+    padding: 8px 14px;
+    margin-bottom: 12px;
+    font-size: 0.82rem;
+    color: #3F3F46;
+}
+.demo-bar strong {
+    color: #09090B;
+}
+.demo-bar code {
+    background-color: #FEF9C3;
+    color: #09090B;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-size: 0.78rem;
+}
+.demo-bar-link {
+    color: #09090B !important;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+}
+
 /* mobile */
 @media (max-width: 768px) {
     .block-container {
