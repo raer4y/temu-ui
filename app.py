@@ -103,7 +103,7 @@ def _render_app(demo_mode: bool):
         st.markdown(
             '<div class="demo-bar">'
             '<span><strong>Mode Demo</strong> — 20 laporan simulasi &amp; foto auto-blur. '
-            'Login cepat: <code>budi_fasilkom</code> / <code>123456</code></span>'
+            'Login: <code>budi_fasilkom</code> (Mahasiswa) / <code>pak_herman_satpam</code> (Satpam) • pw: <code>123456</code></span>'
             '<a class="demo-bar-link" href="/" target="_self">Buka Mode Utama</a>'
             '</div>',
             unsafe_allow_html=True,
