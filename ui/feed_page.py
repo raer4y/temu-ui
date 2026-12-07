@@ -39,8 +39,30 @@ def _card_placeholder_svg(category: str) -> str:
     )
 
 
+def _has_image(path: str) -> bool:
+    return bool(path and (path.startswith(("http://", "https://")) or Path(path).exists()))
+
+
+def _wa_link(contact: str) -> str | None:
+    cleaned = contact.strip()
+    for ch in (" ", "-", "(", ")"):
+        cleaned = cleaned.replace(ch, "")
+    if cleaned.startswith("+"):
+        cleaned = cleaned[1:]
+    if not cleaned.isdigit():
+        return None
+    if cleaned.startswith("08"):
+        cleaned = "62" + cleaned[1:]
+    elif not cleaned.startswith("628"):
+        return None
+    if 10 <= len(cleaned) <= 15:
+        return f"https://wa.me/{cleaned}"
+    return None
+
+
 def _next_claim_id(claims: list[Claim]) -> str:
-    return f"CLM-{len(claims) + 1:03d}"
+    nums = [int(c.claim_id.split("-")[-1]) for c in claims if c.claim_id.split("-")[-1].isdigit()]
+    return f"CLM-{(max(nums, default=0) + 1):03d}"
 
 
 def render_feed_page(current_user):
@@ -94,11 +116,7 @@ def render_feed_page(current_user):
                 label = "DITEMUKAN" if item.report_type == "FOUND" else "HILANG"
                 type_cls = "pill-found" if item.report_type == "FOUND" else "pill-lost"
                 status_cls = "pill-returned" if item.status == "RETURNED" else "pill-neutral"
-                has_blur = (
-                    item.report_type == "FOUND"
-                    and item.blurred_img_path
-                    and Path(item.blurred_img_path).exists()
-                )
+                has_blur = item.report_type == "FOUND" and _has_image(item.blurred_img_path)
 
                 if has_blur:
                     st.image(item.blurred_img_path, use_container_width=True)
@@ -141,12 +159,25 @@ def render_feed_page(current_user):
                 ])
                 st.markdown(card_html, unsafe_allow_html=True)
 
-                if item.report_type == "FOUND" and item.status != "RETURNED":
+                if item.status == "RETURNED":
+                    st.markdown('<div class="card-done">Barang telah dikembalikan</div>', unsafe_allow_html=True)
+                elif current_user is not None and current_user.username == item.reporter_username:
+                    with st.popover("Kelola Laporan Saya", use_container_width=True):
+                        if item.report_type == "LOST":
+                            if st.button("Tandai Sudah Ketemu", key=f"done_{item.item_id}", type="primary", use_container_width=True):
+                                item.mark_status("RETURNED")
+                                save_items(items)
+                                st.rerun()
+                        if st.button("Hapus Laporan", key=f"del_{item.item_id}", use_container_width=True):
+                            remaining_items = [x for x in items if x.item_id != item.item_id]
+                            remaining_claims = [c for c in load_claims() if c.item_id != item.item_id]
+                            save_items(remaining_items)
+                            save_claims(remaining_claims)
+                            st.rerun()
+                elif item.report_type == "FOUND":
                     with st.popover("Ini Barang Saya", use_container_width=True):
                         if current_user is None:
                             st.warning("Silakan masuk akun terlebih dahulu di pojok kanan atas.")
-                        elif current_user.username == item.reporter_username:
-                            st.caption("Ini laporan yang kamu buat sendiri.")
                         else:
                             st.markdown(f"**Pertanyaan Verifikasi:** {item.secret_question}")
                             with st.form(f"claim_form_{item.item_id}"):
@@ -173,13 +204,14 @@ def render_feed_page(current_user):
                                             item.mark_status("CLAIM_PENDING")
                                             save_items(items)
                                         st.success("Klaim terkirim. Cek progres di menu Klaim Barang.")
-                elif item.report_type == "LOST" and item.status != "RETURNED":
+                elif item.report_type == "LOST":
                     with st.popover("Bantu Hubungi Pemilik", use_container_width=True):
                         if current_user is None:
                             st.warning("Khusus untuk Civitas UI. Masuk SSO UI dulu untuk melihat kontak pemilik.")
                         else:
                             st.write(f"Kontak Pemilik: **{item.owner_contact}**")
+                            wa_url = _wa_link(item.owner_contact)
+                            if wa_url:
+                                st.link_button("Chat via WhatsApp", wa_url, use_container_width=True)
                             st.caption(f"Perkiraan hilang: {item.lost_time_estimate}")
                             st.caption("Gunakan kontak ini hanya untuk mengembalikan barang.")
-                elif item.status == "RETURNED":
-                    st.markdown('<div class="card-done">Barang telah dikembalikan</div>', unsafe_allow_html=True)
