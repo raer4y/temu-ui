@@ -1,7 +1,12 @@
 # Caches
 __pycache__/
+.pytest_cache/
 .venv/
 .vscode/
 .DS_Store
 *.pyc
+
+# Secrets
+.env
+.streamlit/secrets.toml
 

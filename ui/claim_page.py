@@ -115,8 +115,8 @@ def render_claim_page(current_user):
     my_claims = [c for c in claims if c.claimer_username == current_user.username]
 
     pending_in = sum(1 for c in incoming if c.status == "PENDING")
-    tab_in_label = f"Verifikasi Masuk ({pending_in} Menunggu)" if pending_in else "Verifikasi Masuk"
-    tab_out_label = f"Status Klaim Saya ({len(my_claims)})" if my_claims else "Status Klaim Saya"
+    tab_in_label = f"Verifikasi Masuk ({pending_in})" if pending_in else "Verifikasi Masuk"
+    tab_out_label = f"Klaim Saya ({len(my_claims)})" if my_claims else "Klaim Saya"
 
     tab_in, tab_out = st.tabs([tab_in_label, tab_out_label])
 
