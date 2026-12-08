@@ -66,10 +66,12 @@ def render_report_page(current_user):
         return
 
     with st.container(border=True):
+        st.markdown("**Jenis Laporan**")
         mode = st.segmented_control(
             "Jenis Laporan",
             ["Saya Menemukan Barang", "Saya Kehilangan Barang"],
             default="Saya Menemukan Barang",
+            label_visibility="collapsed",
         )
         mode = mode or "Saya Menemukan Barang"
 

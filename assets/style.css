@@ -1,9 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
 /* reset */
-#MainMenu, footer, header[data-testid="stHeader"] {
+#MainMenu, footer, header[data-testid="stHeader"], [data-testid="stHeaderActionElements"] {
     visibility: hidden;
     height: 0;
+}
+
+[data-testid="stHeaderActionElements"] {
+    display: none !important;
 }
 
 /* animations */
@@ -27,6 +31,24 @@
         opacity: 0.45;
         transform: scale(0.82);
     }
+}
+
+/* touch */
+html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: none;
+}
+
+button, a, [role="button"], [role="tab"] {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+div[role="dialog"] {
+    overscroll-behavior: contain;
 }
 
 /* typography */
@@ -81,24 +103,33 @@ hr {
     image-rendering: pixelated;
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.nav-brand:hover .nav-pixel-logo {
-    transform: rotate(-8deg) scale(1.08);
+/* hover */
+@media (hover: hover) and (pointer: fine) {
+    .nav-brand:hover .nav-pixel-logo {
+        transform: rotate(-8deg) scale(1.08);
+    }
 }
 
 /* tabs */
 div[data-testid="stSegmentedControl"] {
     display: flex;
     justify-content: center;
+    max-width: 100%;
+    overflow: visible !important;
 }
 div[data-testid="stSegmentedControl"] div[role="radiogroup"],
-div[data-testid="stButtonGroup"] {
+div[data-testid="stButtonGroup"],
+div[data-testid="stButtonGroup"] > div,
+div[data-baseweb="button-group"] {
     background-color: #F4F4F5 !important;
     padding: 4px !important;
     border-radius: 11px !important;
     gap: 4px !important;
-    display: inline-flex;
-    flex-wrap: wrap;
-    max-width: 100%;
+    display: inline-flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    max-width: 100% !important;
+    overflow: visible !important;
 }
 div[data-testid="stSegmentedControl"] button,
 div[data-testid="stButtonGroup"] button {
@@ -113,16 +144,26 @@ div[data-testid="stButtonGroup"] button {
     padding: 0 12px !important;
     transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
-div[data-testid="stSegmentedControl"] button:hover,
-div[data-testid="stButtonGroup"] button:hover {
-    color: #09090B !important;
-    background-color: rgba(255, 255, 255, 0.55) !important;
+@media (hover: hover) and (pointer: fine) {
+    div[data-testid="stSegmentedControl"] button:hover,
+    div[data-testid="stButtonGroup"] button:hover {
+        color: #09090B !important;
+        background-color: rgba(255, 255, 255, 0.55) !important;
+    }
+}
+div[data-testid="stSegmentedControl"] button:active,
+div[data-testid="stButtonGroup"] button:active,
+button[role="tab"]:active {
+    transform: scale(0.97) !important;
+    transition: transform 100ms ease-out !important;
 }
 div[data-testid="stSegmentedControl"] button[aria-checked="true"],
 div[data-testid="stButtonGroup"] button[aria-pressed="true"],
 div[data-testid="stButtonGroup"] button[kind="segmented_controlActive"],
 div[data-testid="stButtonGroup"] button[data-testid="stBaseButton-segmented_controlActive"],
-button[data-testid="stBaseButton-segmented_controlActive"] {
+div[data-testid="stButtonGroup"] button[data-testid*="Active"],
+button[data-testid="stBaseButton-segmented_controlActive"],
+button[data-testid*="Active"] {
     background-color: #FFFFFF !important;
     color: #09090B !important;
     font-weight: 600 !important;
@@ -185,11 +226,13 @@ div[data-testid="stLayoutWrapper"][style*="border"] {
     animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
 }
-div[data-testid="stVerticalBlockBorderWrapper"]:hover,
-div[data-testid="stLayoutWrapper"][style*="border"]:hover {
-    transform: translateY(-4px);
-    border-color: #D4D4D8 !important;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.07);
+@media (hover: hover) and (pointer: fine) {
+    div[data-testid="stVerticalBlockBorderWrapper"]:hover,
+    div[data-testid="stLayoutWrapper"][style*="border"]:hover {
+        transform: translateY(-4px);
+        border-color: #D4D4D8 !important;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.07);
+    }
 }
 div[data-testid="stVerticalBlockBorderWrapper"] > div > div[data-testid="stVerticalBlock"] {
     gap: 0.45rem !important;
@@ -206,18 +249,33 @@ div[data-testid="stImage"] {
 }
 div[data-testid="stImage"] img {
     border-radius: 10px;
-    object-fit: cover;
-    height: 150px;
     width: 100%;
+    height: auto;
+    max-height: 480px;
+    object-fit: contain;
+    background-color: #F8FAFC;
     transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
-div[data-testid="stVerticalBlockBorderWrapper"]:hover div[data-testid="stImage"] img,
-div[data-testid="stLayoutWrapper"][style*="border"]:hover div[data-testid="stImage"] img {
-    transform: scale(1.04);
+div[data-testid="stColumn"] div[data-testid="stImage"] img {
+    height: 185px;
+    object-fit: cover;
+}
+div[role="dialog"] div[data-testid="stImage"] img {
+    height: auto !important;
+    max-height: 480px !important;
+    object-fit: contain !important;
+    transform: none !important;
+    background-color: #F8FAFC;
+}
+@media (hover: hover) and (pointer: fine) {
+    div[data-testid="stVerticalBlockBorderWrapper"]:hover div[data-testid="stColumn"] div[data-testid="stImage"] img,
+    div[data-testid="stLayoutWrapper"][style*="border"]:hover div[data-testid="stColumn"] div[data-testid="stImage"] img {
+        transform: scale(1.04);
+    }
 }
 .card-thumb {
     position: relative;
-    height: 116px;
+    height: 185px;
     border-radius: 10px;
     background-color: #F8FAFC;
     border: 1px solid #F1F5F9;
@@ -231,14 +289,16 @@ div[data-testid="stLayoutWrapper"][style*="border"]:hover div[data-testid="stIma
 .card-thumb svg {
     transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
-div[data-testid="stVerticalBlockBorderWrapper"]:hover .card-thumb,
-div[data-testid="stLayoutWrapper"][style*="border"]:hover .card-thumb {
-    background-color: #F1F5F9;
-    color: #64748B;
-}
-div[data-testid="stVerticalBlockBorderWrapper"]:hover .card-thumb svg,
-div[data-testid="stLayoutWrapper"][style*="border"]:hover .card-thumb svg {
-    transform: scale(1.08);
+@media (hover: hover) and (pointer: fine) {
+    div[data-testid="stVerticalBlockBorderWrapper"]:hover .card-thumb,
+    div[data-testid="stLayoutWrapper"][style*="border"]:hover .card-thumb {
+        background-color: #F1F5F9;
+        color: #64748B;
+    }
+    div[data-testid="stVerticalBlockBorderWrapper"]:hover .card-thumb svg,
+    div[data-testid="stLayoutWrapper"][style*="border"]:hover .card-thumb svg {
+        transform: scale(1.08);
+    }
 }
 .card-thumb-badge {
     position: absolute;
@@ -407,9 +467,11 @@ div[data-testid="stLayoutWrapper"][style*="border"]:hover .card-thumb svg {
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
     margin-bottom: 0.75rem;
 }
-.kpi-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
+@media (hover: hover) and (pointer: fine) {
+    .kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
+    }
 }
 .kpi-label {
     font-size: 0.7rem;
@@ -618,10 +680,12 @@ div[data-testid="stLayoutWrapper"][style*="border"]:hover .card-thumb svg {
     animation: fadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
 }
-.bento-card:hover {
-    transform: translateY(-3px);
-    border-color: #D4D4D8;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+@media (hover: hover) and (pointer: fine) {
+    .bento-card:hover {
+        transform: translateY(-3px);
+        border-color: #D4D4D8;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+    }
 }
 .bento-top {
     display: flex;
@@ -753,8 +817,10 @@ button[kind="primary"], button[kind="secondary"] {
     font-size: 0.85rem !important;
     transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.14s ease !important;
 }
-button[kind="primary"]:hover, button[kind="secondary"]:hover {
-    transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+    button[kind="primary"]:hover, button[kind="secondary"]:hover {
+        transform: translateY(-1px);
+    }
 }
 button[kind="primary"]:active, button[kind="secondary"]:active {
     transform: scale(0.98) !important;
@@ -793,10 +859,21 @@ button[kind="primary"]:active, button[kind="secondary"]:active {
     white-space: nowrap;
 }
 
+/* touch */
+@media (pointer: coarse) {
+    input, textarea, select,
+    div[data-baseweb="input"] input,
+    div[data-baseweb="textarea"] textarea,
+    div[data-baseweb="select"] input,
+    div[data-baseweb="select"] > div {
+        font-size: 16px !important;
+    }
+}
+
 /* mobile */
 @media (max-width: 768px) {
     .block-container {
-        padding: 0.65rem 0.85rem 2.2rem 0.85rem;
+        padding: 0.65rem 0.85rem calc(4.5rem + env(safe-area-inset-bottom, 0px)) 0.85rem;
     }
     .nav-brand {
         justify-content: center;
@@ -806,20 +883,25 @@ button[kind="primary"]:active, button[kind="secondary"]:active {
     div[data-testid="stSegmentedControl"] {
         width: 100%;
         justify-content: center;
+        overflow: visible !important;
     }
     div[data-testid="stSegmentedControl"] div[role="radiogroup"],
-    div[data-testid="stButtonGroup"] {
+    div[data-testid="stButtonGroup"],
+    div[data-testid="stButtonGroup"] > div,
+    div[data-baseweb="button-group"] {
         width: 100% !important;
         flex-wrap: wrap !important;
         justify-content: center !important;
         padding: 4px !important;
+        overflow: visible !important;
     }
     div[data-testid="stSegmentedControl"] button,
     div[data-testid="stButtonGroup"] button {
         width: auto !important;
-        min-height: 32px !important;
-        padding: 4px 10px !important;
-        font-size: 0.76rem !important;
+        min-height: 36px !important;
+        padding: 5px 10px !important;
+        font-size: 0.78rem !important;
+        white-space: nowrap !important;
         flex: 0 1 auto !important;
     }
     div[data-testid="stHorizontalBlock"] {
