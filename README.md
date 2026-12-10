@@ -4,7 +4,6 @@
 
 - **Aplikasi Live (Mode Utama):** https://temu-ui.streamlit.app
 - **Mode Demo (20 Laporan Simulasi):** https://temu-ui.streamlit.app/demo
-- **Video Demo YouTube:** `[Tambahkan Link Video YouTube di sini]`
 
 ---
 
